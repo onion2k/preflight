@@ -75,11 +75,23 @@
     return (a && a.at ? a.at : "") > (b && b.at ? b.at : "");
   }
 
+  function targetSite(target) {
+    try {
+      return new URL(target).origin;
+    } catch (error) {
+      return target;
+    }
+  }
+
   // A person's tick outranks an agent's verdict on the same check — that is the whole point of
   // recording who settled what. Between two agent records, the later one wins.
   function merge(blob) {
     if (!blob || blob.preflight !== FORMAT || typeof blob.results !== "object") {
       throw new Error("That does not look like a Preflight results file");
+    }
+    const localTarget = P.getTarget();
+    if (blob.target && localTarget && targetSite(blob.target) !== targetSite(localTarget)) {
+      throw new Error("These results belong to a different site. Open them in a fresh browser profile to keep both runs.");
     }
     const report = { added: 0, updated: 0, kept: 0, unknown: [] };
 
